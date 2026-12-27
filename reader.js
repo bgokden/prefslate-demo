@@ -1,7 +1,7 @@
 // Loads the model and reads texts, away from the page so it stays responsive. Texts stay here.
 import * as ort from "./vendor/ort.wasm.min.mjs";
 import { Tokenizer } from "./vendor/tokenizers.min.mjs";
-import { combine, findMarks, offsets, trim } from "./marks.js";
+import { combine, findMarks, offsets, trim } from "./marks.js?v=3b1fae32";
 
 const LIMIT = 2000; // Tokens. Memory grows with the square of the length.
 ort.env.wasm.wasmPaths = new URL("./vendor/", import.meta.url).href;
