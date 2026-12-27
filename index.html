@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PrefSlate: find what people like and dislike in text</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Find likes and dislikes in chats, lists and search histories, and see the exact words behind each one. A small preference extraction model you can try in your browser.">
+<meta name="keywords" content="preference extraction, user preferences, likes and dislikes, personalization, recommendations, chat assistant, text analysis, evidence, small language model, Hugging Face">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://berkgokden.com/prefslate-demo/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151613'/%3E%3Crect x='6' y='8' width='20' height='4' rx='2' fill='%23f6f7f1'/%3E%3Crect x='6' y='15' width='15' height='9' rx='3' fill='%23b6e34a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#b6e34a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PrefSlate">
+<meta property="og:title" content="PrefSlate: know what people like, from their own words">
+<meta property="og:description" content="Find likes and dislikes in chats, lists and search histories, and see the exact words behind each one. A small preference extraction model you can try in your browser.">
+<meta property="og:url" content="https://berkgokden.com/prefslate-demo/">
+<meta property="og:image" content="https://berkgokden.com/prefslate-demo/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="I love jazz, but I can't stand spicy food. PrefSlate finds: likes jazz, dislikes spicy food.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "PrefSlate", "url": "https://berkgokden.com/prefslate-demo/", "description": "Find likes and dislikes in chats, lists and search histories, and see the exact words behind each one. A small preference extraction model you can try in your browser.", "image": "https://berkgokden.com/prefslate-demo/share.jpg", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebAssembly", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://huggingface.co/Berk/prefslate-311m-en", "https://huggingface.co/Berk/prefslate-97m-en"]}, {"@type": "VideoObject", "name": "How PrefSlate finds likes and dislikes in a chat", "description": "PrefSlate follows a chat, marks the words that show a like or dislike, and lists what it found.", "thumbnailUrl": "https://berkgokden.com/prefslate-demo/chat.jpg", "contentUrl": "https://berkgokden.com/prefslate-demo/chat.mp4", "uploadDate": "2026-12-27T03:00:00+01:00", "duration": "PT48S"}]}</script>
+<style>
+@font-face{font-family:Hanken;src:url(vendor/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root:not([data-theme]){color-scheme:light dark}
+:root{--lime:#b6e34a;--pink:#ff9dc0;--black:#151613;--white:#f6f7f1;--bg:light-dark(#fff,#1b1d19);--ink:light-dark(#151613,#f1f2ec);--soft:light-dark(#51544c,#b4b8ab);--line:light-dark(#d3d6cb,#474a41);--hero:light-dark(#b6e34a,#2c3a10);--rose:light-dark(#ffb3cd,#4d1c30);--like:light-dark(#b6e34a,#577a13);--dis:light-dark(#ff9dc0,#97355b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Hanken,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,6vw,84px) max(16px,5vw)}.in{max-width:1180px;margin:auto}
+.hero{background:var(--hero);padding-top:clamp(28px,4vw,56px)}.night{--ink:#f6f7f1;--line:#474a41;--like:#b6e34a;--bg:#151613;background:var(--black);color:var(--white)}.under{padding-top:0}.rose{background:var(--rose)}
+h1{font-size:clamp(38px,5.8vw,74px);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0 0 16px;max-width:13ch;text-wrap:balance}
+h2{font-size:clamp(28px,3.8vw,44px);line-height:1.05;letter-spacing:-.025em;font-weight:800;margin:0 0 16px;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:0 0 8px}
+p{margin:0 0 14px;max-width:60ch}.lead{font-size:clamp(18px,1.8vw,22px);line-height:1.4;max-width:44ch;margin:0}a{color:inherit;text-underline-offset:3px}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:22px;padding:8px 18px;font-weight:600;cursor:pointer;border:1.5px solid var(--line);background:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:22px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html{scroll-behavior:smooth}#app{scroll-margin-top:16px}
+.watch{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center}.watch .row{margin-top:24px}.frame{position:relative}.tap{position:absolute;left:20%;width:60%;top:49%;height:16%;border-radius:40px}.tap[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;min-height:50px;border-radius:26px;padding:8px 24px;font-weight:700;font-size:18px;text-decoration:none;border:2px solid var(--ink)}
+#sound{margin:14px auto 0;display:flex;align-items:center;gap:9px;white-space:nowrap;min-height:48px;border-radius:26px;background:#f6f7f1;color:#151613;border:0;font-weight:700}#sound[hidden]{display:none}
+#try h1{max-width:15em}#try .lead{margin-bottom:22px;max-width:56ch}.uses h3{border-top:3px solid var(--ink);padding-top:14px}
+.tabs{gap:6px;margin-bottom:12px}.tabs button{border-color:transparent;background:light-dark(#fff8,#ffffff14)}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--bg);border-radius:22px;overflow:hidden;border:2px solid var(--black);box-shadow:0 18px 50px -20px #0007}
+#left{display:flex;flex-direction:column}
+#paper{display:grid;flex:1;min-height:250px}
+#paper>*{grid-area:1/1;margin:0;padding:24px 26px;border:0;width:100%;font-size:21px;line-height:1.62;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0}
+#own{background:none;resize:none;overflow:hidden;outline:0;display:block;border-radius:0;-webkit-text-fill-color:currentColor}#own::placeholder{color:var(--soft);-webkit-text-fill-color:var(--soft)}#left:has(#own:focus-visible){box-shadow:inset 0 0 0 3px var(--ink);border-radius:22px 0 0 22px}
+#text{color:transparent;pointer-events:none;user-select:none}
+mark{color:transparent;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s}
+.support{background:var(--like)}.oppose{background:var(--dis)}.both{background:linear-gradient(var(--like) 50%,var(--dis) 50%)}mark.off{background:none}
+#tools{padding:14px 20px 18px;border-top:1.5px solid var(--line)}
+#state{color:var(--soft);font-size:15px;margin:10px 0 0}#state:empty{display:none}
+#loader{display:grid;gap:12px;background:light-dark(#eff3e2,#2a2d26);border-radius:14px;padding:16px;margin-top:12px}#loader[hidden]{display:none}
+#loader .row{flex-wrap:nowrap;gap:14px}#step{font-size:18px;font-weight:700;line-height:1.3}#detail{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+.spin{flex:none;width:32px;height:32px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ink);animation:turn 1s linear infinite}
+.track{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.track[hidden]{display:none}#fill{display:block;height:100%;width:0;background:var(--like);transition:width .2s}
+@keyframes turn{to{transform:rotate(1turn)}}
+#right{background:var(--black);color:var(--white);padding:24px 22px}#right h2{font-size:18px;letter-spacing:0;font-weight:600;color:#c4c8bb;margin:0 0 14px}
+#found{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#found button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border-radius:14px;padding:12px 14px;background:#23251f;border-color:#23251f;font-weight:400}
+#found button:hover{border-color:#5a5e52}#found button[aria-pressed=true]{border-color:var(--white)}#found button:focus-visible{outline-color:var(--white)}
+#found b{justify-self:start;font-size:18px;line-height:1.3;font-weight:700;color:var(--black);border-radius:7px;padding:2px 10px}#found .support{background:var(--lime)}#found .oppose{background:var(--pink)}
+#found .n{font-size:15px;color:#c4c8bb;align-self:center;font-variant-numeric:tabular-nums}#found q{grid-column:1/-1;font-size:16px;color:#dfe2d6;overflow-wrap:anywhere;margin-top:4px}
+#found .none{color:#c4c8bb;padding:4px 2px}#found .maybe b{background:none;color:var(--white);box-shadow:inset 0 0 0 1.5px var(--lime)}#found .maybe .oppose{box-shadow:inset 0 0 0 1.5px var(--pink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px);align-items:center}
+video{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:22px;border:2px solid #474a41;background:#151613;margin:auto}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px)}
+.three svg{display:block;width:100%;max-width:220px;height:88px;margin-bottom:14px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:440px;margin:0 0 18px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--ink)}.dots i:nth-child(n+9){background:none;border:2.5px solid var(--ink)}
+.badge{display:inline-block;border:2px solid var(--ink);border-radius:30px;padding:3px 14px;font-size:16px;font-weight:700}.brand{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-bottom:clamp(22px,3.5vw,44px)}.brand b{font-size:clamp(28px,3vw,36px);font-weight:850;letter-spacing:-.04em;line-height:1.1}.brand .hf{margin-left:auto;font-weight:700;padding:10px 0}.brand .by{flex-basis:100%;font-size:18px;font-weight:600;text-decoration:none;padding:4px 0 10px}.brand .by:hover{text-decoration:underline}
+.get{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.get a{display:block;text-decoration:none;border:2px solid var(--ink);border-radius:22px;padding:22px 24px}.get a:hover{background:var(--like);color:light-dark(#151613,#f6f7f1)}.get b{display:block;font-size:clamp(21px,2.2vw,27px);font-weight:800;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}.get span{display:block;margin:6px 0 14px}.get u{font-weight:700;text-underline-offset:3px}.mail{font-size:clamp(25px,4.6vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:8px 0 0;max-width:none}.mail a{display:inline-block;padding:6px 0;text-decoration-thickness:.07em}
+.picks{display:flex;flex-wrap:wrap;gap:10px}.picks span{font-size:clamp(19px,2vw,25px);font-weight:700;letter-spacing:-.01em;border-radius:40px;padding:10px 22px;border:2px solid var(--ink)}.picks span:nth-child(3n+1){background:var(--like);border-color:var(--like)}.picks .own{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+h2 small{display:block;font-size:.6em;letter-spacing:-.02em;margin-top:8px}
+summary{cursor:pointer;font-weight:700;font-size:20px;min-height:44px;display:list-item;padding:8px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px 32px;margin-top:14px}#list h3{font-size:17px}#list p{font-size:16px;color:var(--soft);margin:0}
+@media(max-width:760px){.brand .hf{display:none}h1{font-size:clamp(34px,10vw,44px)}.watch{grid-template-columns:minmax(0,1fr)}.film{width:min(100%,280px);margin:auto}.two,.three,.get,#app{grid-template-columns:minmax(0,1fr)}#paper>*{padding:20px 18px;font-size:19px}#paper{min-height:150px}#left:has(#own:focus-visible){border-radius:22px 22px 0 0}#tools{padding:12px 16px 16px}#right{padding:20px 16px}.tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}.tabs button{flex:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spin{animation-duration:4s}#fill,mark{transition:none}}
+</style></head><body>
+<header class="band hero" id="try"><div class="in">
+<div class="brand"><b>PrefSlate</b><span class="badge">Research preview</span><a class="hf" href="#models">Hugging Face</a><a class="by" href="mailto:berk@primaxiom.ai">berk@primaxiom.ai</a></div><h1>Know what people like, from their own words</h1>
+<p class="lead">Pick an example, or paste a message, a list or a search history in English. PrefSlate finds the likes and dislikes, and marks the words behind each one.</p>
+<div class="row tabs" id="examples" role="group" aria-label="Examples"></div>
+<div id="app">
+<div id="left"><div id="paper"><div id="text" aria-hidden="true"></div><textarea id="own" aria-label="Your text" placeholder="Paste or type a text here" maxlength="20000" spellcheck="false"></textarea></div>
+<div id="tools"><div class="row"><button class="main" id="run">Try your own text</button><button id="clear">Clear</button></div>
+<div id="loader" role="status" hidden><div class="row"><span class="spin"></span><div><div id="step"></div><div id="detail"></div></div></div><div class="track" id="track" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div></div>
+<p id="state" role="status"></p></div></div>
+<div id="right"><h2 id="count">Found</h2><ul id="found"></ul></div>
+</div></div></header>
+
+<section class="band night"><div class="in watch">
+<div class="film"><div class="frame"><video id="film" muted loop playsinline preload="metadata" poster="chat.jpg" width="1080" height="1350" src="chat.mp4" aria-label="A short explainer. Chat messages appear, PrefSlate marks words in them and lists the likes it found. A voice explains it, with captions in the picture."><track kind="captions" srclang="en" label="English" src="chat.vtt"></video><a class="tap" href="#try" data-go tabindex="-1" aria-hidden="true" hidden></a></div><button id="sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16.5 8a5.5 5.5 0 0 1 0 8M19 5.2a9.5 9.5 0 0 1 0 13.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Play with sound</button></div>
+<div><h2>See how it works in under a minute</h2><p class="lead">It follows a chat, picks up each like and dislike, and shows the words behind it.</p>
+<div class="row"><a class="btn main" href="#try" data-go>Try it now</a><a class="btn" href="#contact">Get in touch</a></div></div>
+</div></section>
+<script>
+{const v=document.getElementById('film'),b=document.getElementById('sound'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Silent, with captions in the picture, and only while it is on screen. If the browser says no, the button starts it.
+const seen=new IntersectionObserver(([e])=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()},{threshold:.5});if(!still)seen.observe(v);
+b.onclick=()=>{seen.disconnect();v.muted=false;v.loop=false;v.controls=true;v.currentTime=0;b.hidden=true;v.play().catch(()=>{});v.focus()};
+// The video ends with a "Try it now" button. A link lies over it while it is in the picture.
+const tap=document.querySelector('.tap');v.ontimeupdate=()=>{tap.hidden=!(v.duration-v.currentTime<6.3)};
+for(const a of document.querySelectorAll('[data-go]'))a.onclick=e=>{e.preventDefault();v.pause();const box=document.getElementById('own');box.focus({preventScroll:true});box.select();document.getElementById('app').scrollIntoView({block:'start'})}}
+</script>
+
+<section class="band"><div class="in three">
+<div><svg viewBox="0 0 220 88" aria-hidden="true"><rect x="0" y="12" width="200" height="11" rx="5.5" fill="var(--line)"/><rect x="0" y="38" width="62" height="11" rx="5.5" fill="var(--line)"/><rect x="70" y="31" width="104" height="25" rx="6" fill="var(--like)"/><rect x="80" y="38" width="84" height="11" rx="5.5" fill="var(--ink)"/><rect x="0" y="66" width="150" height="11" rx="5.5" fill="var(--line)"/></svg>
+<h3>It shows its evidence</h3><p>Every answer points to the words it came from. You can check it yourself in a second.</p></div>
+<div><svg viewBox="0 0 220 88" aria-hidden="true"><g fill="none" stroke="var(--line)" stroke-width="3"><rect x="2" y="6" width="62" height="32" rx="9"/><rect x="72" y="6" width="62" height="32" rx="9"/><rect x="142" y="6" width="62" height="32" rx="9"/><rect x="2" y="48" width="62" height="32" rx="9"/><rect x="142" y="48" width="62" height="32" rx="9"/></g><rect x="71" y="47" width="64" height="34" rx="9" fill="var(--like)"/><path d="M92 64l8 8 15-16" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h3>It doesn't make things up</h3><p>A chatbot writes its answers, so it can invent things. PrefSlate only picks from a fixed list and marks words that are really in the text.</p><p><b>That makes it a safer fit for your website.</b> Visitors can't talk it into saying something you didn't plan. If it misreads a sentence, the marked words show you where.</p></div>
+<div><svg viewBox="0 0 220 88" aria-hidden="true"><rect x="3" y="8" width="118" height="70" rx="12" fill="none" stroke="var(--ink)" stroke-width="5"/><path d="M68 18L44 47h17l-5 22 25-31H63z" fill="var(--like)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M140 43h22m-22-17h44m-44 34h36" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/></svg>
+<h3>It's small and fast</h3><p>A short message takes about a tenth of a second here. In a real product it would run on your own server, next to your app. This demo runs inside the page, so what you type is not sent anywhere.</p></div>
+</div></section>
+
+<section class="band under"><div class="in"><h2>Where it could help</h2>
+<div class="three uses"><div><h3>Chat assistants</h3><p>Read every message as it arrives. Remember what someone likes, and ask fewer questions.</p></div>
+<div><h3>Shops</h3><p>Turn searches and past orders into likes you can use for better suggestions.</p></div>
+<div><h3>Restaurants and food</h3><p>Notice who loves Italian food and who can't stand seafood, and suggest dishes that fit.</p></div></div></div></section>
+
+<section class="band under"><div class="in two">
+<div><h2>Make it yours</h2>
+<p>The 106 likes here are a starting point. PrefSlate can be tuned to the choices that matter to you: the dishes on your menu, the rooms in your hotel, the styles in your shop.</p>
+<p>Each choice gets its own small part of the model, and every answer still comes with the words behind it. Tuning takes example texts and some training, so it is not a setting on this page.</p><a class="btn main" href="#contact">Tell us about your list</a></div>
+<div class="picks" role="group" aria-label="Examples of choices it could be trained for"><span>Oat milk</span><span>Window seat</span><span>Rooftop pool</span><span>Vinyl records</span><span>Late checkout</span><span>Sourdough</span><span>Linen shirts</span><span class="own">Your own list</span></div>
+</div></section>
+
+<section class="band rose"><div class="in two">
+<div><h2>8 out of 10 successful extractions <small>in this research preview model</small></h2><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div><p>We tried it on texts by 100 real people. About 8 in 10 of the likes it extracted were correct, and it found about 8 in 10 of the likes in the texts.</p>
+<p>This research preview model is not recommended for decisions that matter to someone, such as credit, jobs, housing or insurance, or for profiling people without their knowledge.</p></div>
+</div></section>
+
+<section class="band" id="models"><div class="in"><h2>Get the model</h2><p class="lead" style="margin-bottom:22px">Both sizes are on Hugging Face, with a small Python file to run them and the detailed results.</p>
+<div class="get"><a href="https://huggingface.co/Berk/prefslate-311m-en"><b>prefslate-311m-en</b><span>The larger one, and the one we tested most. 346 MB.</span><u>Open on Hugging Face</u></a>
+<a href="https://huggingface.co/Berk/prefslate-97m-en"><b>prefslate-97m-en</b><span>The smaller, faster one. This page uses it. 115 MB.</span><u>Open on Hugging Face</u></a></div></div></section>
+
+<section class="band under"><div class="in"><details><summary>See all 106 likes it knows</summary><div id="list"></div></details></div></section>
+<footer class="band hero" id="contact"><div class="in"><h2>Want it for your own choices?</h2><p class="lead">Questions, ideas, or a list of your own? Write to</p><p class="mail"><a href="mailto:berk@primaxiom.ai">berk@primaxiom.ai</a></p></div></footer>
+<script type="module">
+const $=i=>document.getElementById(i),data=await(await fetch('data.json')).json(),pages=data.preferences;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const short=x=>pages[x.dimension][x.side==='support'?0:1].replace(/^You /,'').replace(/^like/,'Likes').replace(/^dislike/,'Dislikes').replace(/\.$/,'');
+let found=null,picked=null,reader=null,ready=false,busy=false,again=false,asked=0,sent='',slow,pause;
+
+const groups=Map.groupBy?Map.groupBy(pages,x=>x[2]):pages.reduce((m,x)=>m.set(x[2],[...(m.get(x[2])??[]),x]),new Map());
+for(const[name,items]of groups){const box=el('div');box.append(el('h3',name.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())),el('p',items.map(x=>x[0].replace(/^You like /,'').replace(/\.$/,'')).join(', ')));$('list').append(box)}
+
+function fit(){const t=$('own');t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function draw(){
+  const text=$('own').value,all=(found??[]).flatMap(x=>x.marks.map(m=>({...m,side:x.side,dimension:x.dimension})));
+  const cuts=[...new Set([0,text.length,...all.flatMap(m=>[m.start,m.end])])].sort((a,b)=>a-b);
+  $('text').replaceChildren(...cuts.slice(1).map((end,i)=>{
+    const piece=text.slice(cuts[i],end),on=new Set(all.filter(m=>m.start<=cuts[i]&&m.end>=end&&(picked===null||m.dimension===picked)).map(m=>m.side));
+    return on.size?el('mark',piece,on.size>1?'both':[...on][0]):document.createTextNode(piece)}),'\u200b');
+  const sure=(found??[]).filter(x=>!x.maybe).length;
+  $('count').textContent=!found?'Found':sure?`Found ${sure} ${sure===1?'preference':'preferences'}`:'Found nothing sure';
+  $('found').replaceChildren(...(found??[]).map(x=>{
+    const b=el('button',undefined,x.maybe?'maybe':''),q=[...new Set(x.marks.map(m=>text.slice(m.start,m.end)))];
+    b.append(el('b',short(x),x.side),el('span',(x.maybe?'Maybe, ':'')+Math.round(100*x.confidence)+'%','n'),el('q',q.slice(0,3).join(' … ')+(q.length>3?` and ${q.length-3} more`:'')));
+    b.setAttribute('aria-pressed',picked===x.dimension);b.onclick=()=>{picked=picked===x.dimension?null:x.dimension;draw();[...$('found').querySelectorAll('button')].find(e=>e.ariaPressed==='true'||e.getAttribute('aria-pressed')==='true')?.focus({preventScroll:true})};
+    const li=el('li');li.append(b);return li}));
+  if(!found?.length)$('found').append(el('li',found?'None of the 106 likes and dislikes are in this text.':!text.trim()?'Paste a text, and what it shows appears here.':ready?'Reading…':'Load the model to read your own text.','none'));
+  fit()}
+const press=b=>{for(const x of $('examples').children)x.setAttribute('aria-pressed',x===b)};
+data.examples.forEach((x,i)=>{const b=el('button',x.name);b.onclick=()=>{clearTimeout(pause);asked++;press(b);$('own').value=x.text;found=x.found;picked=null;draw()};$('examples').append(b);if(!i)b.click()});
+$('own').oninput=()=>{press(null);found=null;picked=null;asked++;draw();clearTimeout(pause);if(ready)pause=setTimeout(ask,350)};
+$('clear').onclick=()=>{$('own').value='';$('own').oninput();$('own').focus()};
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
+
+const model=data.model;
+$('state').textContent=`This loads the model once (${model.mb} MB, best on Wi-Fi). The examples work without it.`;
+function wait(step,detail,share){$('loader').hidden=false;$('state').textContent='';$('step').textContent=step;$('detail').textContent=detail;
+  $('track').hidden=share===undefined;if(share!==undefined){$('fill').style.width=100*share+'%';$('track').setAttribute('aria-valuenow',Math.round(100*share))}}
+const done=text=>{clearTimeout(slow);$('loader').hidden=true;$('state').textContent=text;$('run').disabled=false};
+$('run').onclick=()=>{
+  $('run').disabled=true;$('run').textContent='Loading…';
+  const mb=model.mb;wait('Downloading the model',`0 of ${mb} MB`,0);
+  reader=new Worker('reader.js',{type:'module'});
+  reader.onerror=()=>fail('this browser could not start the model.');
+  reader.onmessage=({data:m})=>{
+    if(m.type==='progress')wait('Downloading the model',`${Math.min(mb,Math.round(m.got/1e6))} of ${mb} MB. Keep this page open.`,Math.min(1,m.got/mb/1e6));
+    if(m.type==='starting')wait('Starting the model','Almost ready. This can take a few seconds.',1);
+    if(m.type==='ready'){ready=true;$('run').hidden=true;done('Ready. Type or paste your own text, and it reads along.');if(!found)ask();else if(matchMedia('(pointer:fine)').matches)$('own').focus()}
+    if(m.type==='found'){busy=false;if(m.id===asked){found=m.found;picked=null;draw();done(`Read in ${m.ms<1000?Math.round(m.ms)+' ms':(m.ms/1000).toFixed(1)+' s'} on this device. It reads along as you type.`)}else done('');if(again){again=false;ask()}}
+    if(m.type==='error')fail(m.message)};
+  reader.postMessage({type:'load',base:new URL(model.url,location.href).href,pieces:model.pieces})};
+function fail(why){busy=false;if(!ready){reader?.terminate();reader=null;$('run').textContent='Try again'}done('That did not work: '+why);
+  if(ready&&!found){$('found').replaceChildren(el('li','This text could not be read.','none'))}if(again){again=false;ask()}}
+function ask(){
+  if(busy){again=true;return} // One at a time; read the newest text next.
+  sent=$('own').value;if(!sent.trim())return done('Ready. Type or paste your own text, and it reads along.');
+  busy=true;clearTimeout(slow);slow=setTimeout(()=>wait('Reading your text','Longer texts take a few seconds.'),400);
+  reader.postMessage({type:'read',id:++asked,text:sent})}
+</script></body></html>
