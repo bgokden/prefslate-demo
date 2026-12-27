@@ -40,8 +40,18 @@ async function download(url, report) {
   return new Uint8Array(await answer.arrayBuffer());
 }
 
+// Addresses name an exact version of a model. Older versions that the browser kept are removed.
+async function forget(base) {
+  const [repository, version] = base.split("/resolve/");
+  if (!version) return;
+  const cache = await globalThis.caches?.open("prefslate");
+  for (const { url } of (await cache?.keys()) ?? [])
+    if (url.startsWith(`${repository}/resolve/`) && !url.startsWith(base)) await cache.delete(url);
+}
+
 async function load(base, pieces) {
   const file = (name) => new URL(name, base).href;
+  await forget(base).catch(() => {});
   const about = await (await fetch(file("prefslate.json"))).json();
   const got = {};
   const [words, ...rest] = await Promise.all(
