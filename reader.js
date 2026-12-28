@@ -49,6 +49,12 @@ async function forget(base) {
     if (url.startsWith(`${repository}/resolve/`) && !url.startsWith(base)) await cache.delete(url);
 }
 
+// Hugging Face counts a download when config.json is fetched. Nothing waits for it.
+function counted(base) {
+  const [repository, version] = base.split("/resolve/");
+  if (version) fetch(`${repository}/resolve/main/config.json`, { cache: "no-store" }).catch(() => {});
+}
+
 async function load(base, pieces) {
   const file = (name) => new URL(name, base).href;
   await forget(base).catch(() => {});
@@ -62,6 +68,7 @@ async function load(base, pieces) {
       }),
     ),
   );
+  if (pieces.some((name) => got[name])) counted(base); // Not when the browser had kept the model.
   const bytes = rest.length > 1 ? joined(rest) : rest[0];
   postMessage({ type: "starting" });
   const tokenizer = new Tokenizer(JSON.parse(new TextDecoder().decode(words)), {});

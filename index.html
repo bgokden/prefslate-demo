@@ -198,7 +198,7 @@ function load(compare){
   $('which').hidden=true;
   $('run').disabled=true;$('run').textContent='Loading…';
   const mb=model.mb;wait('Downloading the model',`0 of ${mb} MB`,0);note(true);listen();
-  reader=new Worker('reader.js?v=436cbb51',{type:'module'});
+  reader=new Worker('reader.js?v=c29f5380',{type:'module'});
   reader.onerror=()=>fail('this browser could not start the model.');
   reader.onmessage=({data:m})=>{
     clearTimeout(quiet);if(m.type==='progress'||m.type==='starting')listen();else note(false);
